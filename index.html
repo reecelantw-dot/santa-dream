@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>聖誕夢境快遞</title>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden;background:#0b0f2a}
+body{font-family:"Chiron GoRound TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;font-weight:900;color:#4a2410}
+#stage{position:absolute;left:50%;top:50%;width:420px;height:760px;overflow:hidden;transform-origin:center;background:#1a2150}
+svg{display:block}
+button{font-family:inherit;font-weight:900;border:0;background:none;cursor:pointer;color:inherit}
+#scene,#scene>svg{position:absolute;left:0;top:0;width:420px;height:440px}
+/* HUD */
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;z-index:5}
+.pill{height:36px;border-radius:18px;background:linear-gradient(#fffaf0,#ffe2ad);border:3px solid #5a2a14;box-shadow:0 3px 0 #2c1208;display:flex;align-items:center;justify-content:center;padding:0 10px;font-size:14px;white-space:nowrap}
+.pill svg{width:18px;height:18px;margin-right:2px}
+#score{flex:1}
+.round{width:36px;padding:0;font-size:16px}
+/* dream */
+#dream{position:absolute;left:100px;top:48px;width:310px;height:190px;z-index:3;transform-origin:20% 100%;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .25s;cursor:pointer}
+#dream.off{transform:scale(0);opacity:0}
+#dream>svg{position:absolute;inset:0;width:100%;height:100%;animation:float 3s ease-in-out infinite}
+#dreamIn{position:absolute;left:28px;top:30px;width:250px;height:110px;display:flex;align-items:center;justify-content:center;gap:12px;animation:float 3s ease-in-out infinite}
+#dreamIn svg{width:108px;height:108px}
+#dreamIn b{font-size:24px;color:#a06ad0}
+#dreamIn .hid{font-size:17px;color:#7a4fb0;text-align:center;line-height:1.6}
+@keyframes float{50%{transform:translateY(-5px)}}
+#wake{position:absolute;left:14px;right:14px;top:402px;height:24px;border:3px solid #5a2a14;border-radius:12px;background:#3b2250;z-index:4;overflow:hidden}
+#wake i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#b8f27a,#4fb83a)}
+#wake span{position:absolute;inset:0;font-size:12px;line-height:18px;text-align:center;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+/* bench */
+#bench{position:absolute;left:0;top:434px;width:420px;height:326px;background:repeating-linear-gradient(90deg,transparent 0 68px,#0002 68px 71px),linear-gradient(#b8692f,#7c3f1c);border-top:6px solid #5a2a14;box-shadow:inset 0 6px 0 #e59a55;z-index:6}
+.tabs{display:flex;gap:6px;padding:12px 10px 0}
+.tab{flex:1;height:36px;border-radius:14px 14px 0 0;background:#8a4a24;color:#ffdcae;font-size:15px;border:3px solid #5a2a14;border-bottom:0}
+.tab.on{background:#fff0d2;color:#4a2410}
+.tab.done:after{content:" ✓";color:#2f9e3c}
+#grid{margin:0 10px;height:184px;background:#fff0d2;border:3px solid #5a2a14;border-radius:0 0 16px 16px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:52px;gap:5px;align-content:center}
+#grid.big{grid-template-columns:repeat(3,1fr);grid-auto-rows:78px}
+.item{border-radius:12px;background:linear-gradient(#fff,#ffe0a8);border:2px solid #d89a55;box-shadow:0 3px 0 #c07c3c;display:flex;align-items:center;justify-content:center;transition:transform .08s}
+.item svg{width:50px;height:50px}
+.big .item svg{width:70px;height:70px}
+.item:active{transform:translateY(3px);box-shadow:none}
+.item.sel{border:3px solid #2f9e3c;background:linear-gradient(#f4ffe8,#c8f09c)}
+.foot{display:flex;align-items:center;gap:12px;padding:6px 14px}
+#preview{width:72px;height:72px;border-radius:50%;background:radial-gradient(#fff8e6,#f3c67e);border:3px solid #5a2a14}
+#preview svg{width:66px;height:66px}
+.btn{height:54px;border-radius:27px;font-size:22px;color:#fff;border:4px solid #5a2a14;background:linear-gradient(#ff7a5c,#d92b2b);box-shadow:0 5px 0 #5a2a14,inset 0 3px 0 #ffb29a;text-shadow:0 2px 0 #7a1010}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #5a2a14}
+.btn:disabled{filter:grayscale(.85) brightness(.85);cursor:default}
+#send{flex:1}
+/* overlay */
+#over{position:absolute;inset:0;z-index:20;background:#0a0d28cc;display:flex;align-items:center;justify-content:center}
+#over.title{background:none}
+#over[hidden]{display:none}
+.card{width:340px;background:linear-gradient(#fffaf0,#ffe6b8);border:5px solid #5a2a14;border-radius:28px;box-shadow:0 8px 0 #2c1208,inset 0 0 0 4px #f0b660;padding:22px 22px 26px;text-align:center}
+.card h2{font-size:27px;color:#c42828;margin-bottom:10px}
+.card p{font-size:15px;line-height:1.8;font-weight:600}
+.card .btn{width:220px;margin-top:16px}
+.stars{display:flex;justify-content:center;gap:6px;margin:6px 0}
+.stars svg{width:64px;height:64px;animation:pop .5s cubic-bezier(.2,1.8,.4,1) both}
+.stars svg:nth-child(2){animation-delay:.2s;margin-top:-10px}.stars svg:nth-child(3){animation-delay:.4s}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+#title>svg{position:absolute;inset:0}
+#title h1{position:relative;margin-top:64px;text-align:center;font-size:56px;line-height:1.15;color:#fff;-webkit-text-stroke:10px #7a1420;paint-order:stroke fill;text-shadow:0 8px 0 #2c0810;letter-spacing:4px;animation:float 3s ease-in-out infinite}
+#title h1 small{display:block;font-size:40px;color:#ffe25a}
+#title .btn{position:absolute;bottom:78px;width:240px;height:64px;font-size:26px;border-radius:32px}
+#title .best{position:absolute;bottom:34px;color:#fff;font-size:14px;text-shadow:0 2px 4px #000}
+/* fx */
+.fx{position:absolute;z-index:10;pointer-events:none}
+.pop{font-size:22px;color:#fff;-webkit-text-stroke:5px #7a2a10;paint-order:stroke fill;white-space:nowrap;transform:translateX(-50%);animation:rise 1.2s forwards}
+@keyframes rise{20%{opacity:1}to{transform:translate(-50%,-60px);opacity:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" id="defs"></svg>
+<div id="stage">
+  <div id="scene"></div>
+  <div class="hud">
+    <div class="pill" id="night"></div>
+    <div class="pill" id="hearts"></div>
+    <div class="pill" id="score"></div>
+    <button class="pill round" id="mute" aria-label="音效">♪</button>
+    <button class="pill round" id="pause" aria-label="暫停">Ⅱ</button>
+  </div>
+  <div id="dream" class="off"></div>
+  <div id="wake"><i></i><span></span></div>
+  <div id="bench">
+    <div class="tabs"><button class="tab" data-t="0">玩具</button><button class="tab" data-t="1">包裝紙</button><button class="tab" data-t="2">緞帶</button></div>
+    <div id="grid"></div>
+    <div class="foot"><div id="preview"></div><button class="btn" id="send">送出禮物</button></div>
+  </div>
+  <div id="over"></div>
+</div>
+<script>
+'use strict';
+// 全部美術皆為原創向量圖
+const INK='#4a2410';
+const S=(body,vb='0 0 100 100',extra='')=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" ${extra}>${body}</svg>`;
+const grad=(id,a,b)=>`<radialGradient id="${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+const COL={red:['#ff8a78','#c81e2c'],green:['#8fe07a','#1f8a44'],blue:['#8fd0ff','#2462c8'],yellow:['#fff3a0','#f0a414'],purple:['#d9b0ff','#7438b8'],pink:['#ffc4dc','#e8508c'],brown:['#e0a466','#8a4a1e'],gray:['#f4f8ff','#8c9cbc'],tan:['#fff0d8','#e8bc86'],white:['#ffffff','#cfd8ee'],gold:['#fff6a8','#e09a10'],dark:['#6a6488','#2a2444']};
+const G=k=>`url(#g-${k})`;
+// 共用描邊造型
+const O=`stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${G(f)}" ${O}/>`;
+const E=(x,y,a,b,f,rot=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${G(f)}" ${O} transform="rotate(${rot} ${x} ${y})"/>`;
+const R=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${G(f)}" ${O}/>`;
+const P=(d,f)=>`<path d="${d}" fill="${f==='none'?'none':G(f)}" ${O}/>`;
+const eye=(x,y,r=3.6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#2a140a"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.38}" fill="#fff"/>`;
+const shine=(x,y,a,b,rot=-35)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#fff" opacity=".55" transform="rotate(${rot} ${x} ${y})"/>`;
+const blush=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="#ff6a8a" opacity=".55"/>`;
+
+const TOYS={
+ bear:['小熊',C(27,24,13,'brown')+C(73,24,13,'brown')+C(27,24,6,'tan')+C(73,24,6,'tan')+E(50,75,26,21,'brown')+E(27,88,13,9,'brown')+E(73,88,13,9,'brown')+E(50,76,14,13,'tan')+C(50,40,29,'brown')+E(50,50,14,11,'tan')+eye(39,38)+eye(61,38)+`<ellipse cx="50" cy="45" rx="5" ry="3.5" fill="${INK}"/><path d="M50 48v4m-6 2q6 5 12 0" fill="none" ${O}/>`+P('M50 66L38 60v13zM50 66l12-6v13z','red')+C(50,66,4,'red')+shine(38,23,8,4)],
+ train:['火車',R(14,22,32,42,5,'red')+R(10,14,40,11,5,'yellow')+R(21,31,18,16,3,'blue')+R(42,40,44,24,12,'green')+R(68,18,13,23,2,'dark')+R(64,12,21,9,4,'yellow')+R(8,62,82,11,4,'yellow')+P('M88 62l9 18H82z','red')+C(26,78,13,'dark')+C(56,80,10,'dark')+C(76,80,10,'dark')+C(26,78,4,'gold')+C(56,80,3,'gold')+C(76,80,3,'gold')+shine(60,46,11,3,0)],
+ robot:['機器人',`<path d="M50 18V8" fill="none" ${O}/>`+C(50,8,6,'red')+R(10,48,14,30,7,'blue')+R(76,48,14,30,7,'blue')+R(30,80,15,15,4,'blue')+R(55,80,15,15,4,'blue')+R(24,50,52,34,9,'gray')+R(20,17,60,37,13,'gray')+R(29,26,42,19,9,'dark')+`<circle cx="40" cy="35" r="5" fill="#6ff"/><circle cx="60" cy="35" r="5" fill="#6ff"/>`+C(39,65,6,'red')+C(61,65,6,'yellow')+`<path d="M40 77h20" ${O}/>`+shine(32,22,9,3,-15)],
+ doll:['布娃娃',C(17,46,11,'red')+C(83,46,11,'red')+P('M50 54L20 90q30 10 60 0z','purple')+E(34,95,9,4,'red')+E(66,95,9,4,'red')+E(26,69,6,11,'tan',35)+E(74,69,6,11,'tan',-35)+C(50,38,29,'tan')+P('M22 40Q18 6 50 8q32-2 28 32Q62 36 56 20Q44 36 22 40z','red')+eye(40,42)+eye(60,42)+blush(33,51)+blush(67,51)+`<path d="M43 53q7 6 14 0" fill="none" ${O}/>`+P('M50 66l-11-6v12zM50 66l11-6v12z','yellow')+C(50,80,3,'white')],
+ ball:['皮球',C(50,52,40,'white')+P('M50 12Q22 22 10 52q2 20 16 30Q24 40 50 12z','red')+P('M50 12q28 10 40 40q-2 20-16 30Q76 40 50 12z','blue')+P('M50 12Q34 46 38 90q12 4 24 0Q66 46 50 12z','yellow')+C(50,14,7,'white')+shine(30,32,13,7)],
+ car:['小汽車',P('M24 50l9-22q2-5 8-5h22q6 0 9 5l12 22z','red')+P('M37 48l6-17h9v17zM58 31h6l9 17H58z','blue')+P('M8 74V58q0-10 12-10h62q12 2 12 14v12z','red')+C(27,76,13,'dark')+C(74,76,13,'dark')+C(27,76,5,'gray')+C(74,76,5,'gray')+E(88,59,4,6,'yellow')+shine(30,54,14,3,0)],
+ dino:['恐龍',P('M20 74Q2 72 6 52q10 14 24 8z','green')+P('M30 52l-2-14 13 6 4-14 11 12','yellow')+E(46,68,27,21,'green')+R(30,80,13,15,6,'green')+R(52,80,13,15,6,'green')+P('M52 62V30q0-20 22-20t22 18q0 16-20 15l-4 25z','green')+E(48,74,13,11,'tan')+eye(72,24,4.5)+blush(79,34)+`<path d="M76 36q9 3 16-3" fill="none" ${O}/>`+shine(62,17,7,3)],
+ rocket:['火箭',P('M38 76q-2 14 12 22q14-8 12-22z','yellow')+P('M32 52L14 80l22-6zM68 52l18 28-22-6z','red')+P('M50 4q24 20 20 52l-6 22H36l-6-22Q26 24 50 4z','white')+P('M50 4q13 11 17 24H33Q37 15 50 4z','red')+C(50,46,13,'gold')+C(50,46,8,'blue')+R(36,73,28,8,3,'red')+shine(39,38,4,14,10)],
+ duck:['小鴨',P('M14 56q-6-10 2-18q4 14 18 14z','yellow')+E(46,68,35,24,'yellow')+C(62,36,24,'yellow')+P('M80 36q18-4 18 5t-20 9z','red')+eye(66,30,4.5)+blush(62,42)+P('M28 64q16-12 32 2q-12 18-32-2z','gold')+shine(52,23,8,4)],
+ drum:['小鼓',P('M12 8l30 28M88 8L58 36','none')+C(12,8,6,'brown')+C(88,8,6,'brown')+P('M14 40v38q4 16 36 16t36-16V40z','red')+`<path d="M16 46l12 42 11-40 11 45 11-45 11 40 12-42" fill="none" stroke="#ffd84a" stroke-width="3.5"/>`+E(50,40,36,14,'tan')+P('M14 76q4 16 36 16t36-16','none')+shine(37,37,12,4,0)],
+ blocks:['積木',R(8,52,40,40,6,'blue')+R(52,52,40,40,6,'green')+R(30,10,40,40,6,'red')+`<g fill="#fff" font-size="26" font-weight="900" text-anchor="middle" font-family="sans-serif" stroke="${INK}" stroke-width="4" paint-order="stroke"><text x="28" y="82">B</text><text x="72" y="82">C</text><text x="50" y="40">A</text></g>`+shine(39,17,7,3,-10)],
+ pony:['木馬',P('M6 80q44 26 88 0','none')+P('M28 66l-6 20M66 66l8 20','none')+P('M22 50Q4 48 8 72q6-12 18-10z','purple')+E(46,60,28,17,'white')+P('M54 58L60 24q4-14 18-10l16 26q2 12-12 10l-10-6-4 18z','white')+P('M62 14l2-11 9 9','pink')+P('M60 16q-16 8-14 36q12-4 16-18z','purple')+eye(76,27)+blush(84,38)+R(34,46,24,13,6,'red')],
+};
+
+const PAPERS={
+ p1:['紅條紋','red',`<path d="M-5 20L20-5M-5 50L50-5M-5 80L80-5M20 85L85 20M50 85L85 50" stroke="#fff" stroke-width="9"/>`],
+ p2:['綠聖誕樹','green',[[20,20],[55,20],[37,44],[72,44],[20,66],[55,66]].map(([x,y])=>`<path d="M${x} ${y-11}l10 16h-20z" fill="#e9ffd6"/><path d="M${x-2} ${y+5}h4v5h-4z" fill="#ffd84a"/>`).join('')],
+ p3:['藍雪花','blue',[[18,18],[52,24],[30,48],[66,54],[14,68],[50,72],[72,14]].map(([x,y])=>`<path d="M${x-8} ${y}h16M${x-4} ${y-7}l8 14M${x+4} ${y-7}l-8 14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`).join('')],
+ p4:['黃星星','yellow',[[18,20],[52,18],[36,44],[68,46],[18,68],[52,70]].map(([x,y])=>`<path d="M${x} ${y-10}l3 7 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1z" fill="#e0481c"/>`).join('')],
+ p5:['紫點點','purple',[[14,14],[40,14],[66,14],[27,34],[53,34],[14,54],[40,54],[66,54],[27,72],[53,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#ffe25a"/>`).join('')],
+ p6:['粉愛心','pink',[[20,20],[56,20],[38,46],[68,48],[18,66],[52,70]].map(([x,y])=>`<path d="M${x} ${y+8}c-18-11-6-24 0-13c6-11 18 2 0 13z" fill="#fff"/>`).join('')],
+};
+const RIBBONS={gold:'金色',red:'紅色',green:'綠色',white:'白色'};
+
+const swatch=p=>{const[,c,pat]=PAPERS[p];return S(`<clipPath id="sw-${p}"><rect x="5" y="5" width="70" height="70" rx="12"/></clipPath><g clip-path="url(#sw-${p})"><rect width="80" height="80" fill="${G(c)}"/>${pat}</g><rect x="5" y="5" width="70" height="70" rx="12" fill="none" ${O}/>`,'0 0 80 80')};
+const bow=(k,x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">`+P('M-3 2L-20 20l10-1 3 8L3 3z',k)+P('M3 2l17 18-10-1-3 8L-3 3z',k)+P('M0 0C-8-22-36-18-30-2S-8 6 0 0z',k)+P('M0 0C8-22 36-18 30-2S8 6 0 0z',k)+E(0,0,8,7,k)+shine(-19,-11,6,2.5,15)+'</g>';
+const ribbonIcon=k=>S(bow(k,40,32,1.05),'0 0 80 70');
+let clipN=0;
+function gift(p,r){
+  if(!p){return S(`<path d="M16 40h68v52H16zM10 28h80v16H10z" fill="#d9a066" ${O}/><path d="M50 28v64" stroke="#f3cf9c" stroke-width="10"/>`+(r?bow(r,50,26,.9):''))}
+  const[,c,pat]=PAPERS[p],id='gf'+(++clipN);
+  const band=r?`<rect x="43" y="28" width="14" height="66" fill="${G(r)}" ${O}/>`:'';
+  return S(`<clipPath id="${id}"><rect x="15" y="40" width="70" height="54" rx="6"/><rect x="9" y="28" width="82" height="17" rx="5"/></clipPath>
+  <ellipse cx="50" cy="95" rx="40" ry="4" fill="#000" opacity=".2"/><g clip-path="url(#${id})"><rect x="0" y="20" width="100" height="80" fill="${G(c)}"/><g transform="translate(10 24)">${pat}</g><rect x="15" y="45" width="70" height="6" fill="#000" opacity=".22"/></g>
+  <rect x="15" y="44" width="70" height="50" rx="6" fill="none" ${O}/><rect x="9" y="28" width="82" height="17" rx="5" fill="none" ${O}/>${band}${r?bow(r,50,26,.9):''}`);
+}
+const toyIcon=k=>S(TOYS[k][1]);
+const HEART=on=>S(`<path d="M50 90C-20 46 14-6 50 26C86-6 120 46 50 90z" fill="${on?'#ff4560':'#b9a48c'}" stroke="${INK}" stroke-width="8"/>`);
+const STAR=on=>S(`<path d="M50 5l13 29 32 3-24 22 7 32-28-17-28 17 7-32L5 37l32-3z" fill="${on?G('gold'):'#cbb89a'}" ${O}/>`);
+
+const KIDS=[
+ {skin:'#ffdcc0',hair:'#5a321c',pj:'blue',quilt:'red',style:0},
+ {skin:'#f8c9a0',hair:'#2a1a20',pj:'pink',quilt:'purple',style:1},
+ {skin:'#c98a5e',hair:'#24140c',pj:'yellow',quilt:'green',style:2},
+ {skin:'#ffe4cc',hair:'#e89a30',pj:'green',quilt:'blue',style:1},
+ {skin:'#e8ae80',hair:'#8a3a1a',pj:'purple',quilt:'yellow',style:0},
+];
+// mood: sleep | happy | sad
+function kidArt(k,mood){
+  const h=k.hair,f=(d,c)=>`<path d="${d}" fill="${c}" ${O}/>`,c=(x,y,r,col)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" ${O}/>`;
+  const back=k.style===1?c(48,70,19,h)+c(132,70,19,h):k.style===2?[[52,46],[72,28],[98,24],[122,34],[134,56],[46,68]].map(([x,y])=>c(x,y,17,h)).join(''):'';
+  const eyes=mood==='sleep'?`<path d="M66 70q8 8 16 0M100 70q8 8 16 0" fill="none" ${O}/>`:mood==='happy'?`<path d="M66 73q8-10 16 0M100 73q8-10 16 0" fill="none" ${O}/>`:eye(74,70,5)+eye(108,70,5)+`<path d="M66 58l15-5M117 58l-15-5" ${O}/>`;
+  const mouth=mood==='sleep'?`<ellipse cx="91" cy="88" rx="5" ry="6" fill="#a8483c" ${O}/>`:mood==='happy'?f('M76 82q15 24 30 0z','#a8283c'):`<path d="M79 93q12-12 24 0" fill="none" ${O}/>`;
+  return back+c(90,68,42,k.skin)+c(48,74,8,k.skin)+c(132,74,8,k.skin)
+   +f(k.style===2?'M50 62Q58 30 90 30t40 32Q110 46 90 50T50 62z':'M47 70Q40 22 92 24q46 0 42 48q-18-6-26-24Q86 72 47 70z',h)
+   +eyes+mouth+blush(62,84)+blush(120,84)+shine(70,38,13,4,-25);
+}
+
+function bedroom(){
+  let planks='';for(let x=0;x<420;x+=52)planks+=`<path d="M${x} 0v330" stroke="#fff" stroke-width="20" opacity=".035"/>`;
+  let snow='';for(let i=0;i<26;i++)snow+=`<circle cx="${26+(i*47)%104}" r="${1.2+i%3*.7}" fill="#fff"><animate attributeName="cy" from="${62}" to="${186}" dur="${3+i%5*.7}s" begin="-${i*.53}s" repeatCount="indefinite"/></circle>`;
+  let lights='',cols=['red','yellow','green','blue','pink'];
+  for(let i=0;i<13;i++){const x=10+i*33,y=232+Math.sin(i*1.9)*7;lights+=`<circle cx="${x}" cy="${y}" r="11" fill="${COL[cols[i%5]][0]}" opacity=".3"><animate attributeName="opacity" values=".45;.08;.45" dur="${1.4+i%4*.3}s" repeatCount="indefinite"/></circle>`+E(x,y,5,7,cols[i%5])}
+  return `<rect width="420" height="440" fill="#2c356e"/>${planks}
+  <rect y="320" width="420" height="120" fill="#5b3352"/><path d="M0 320h420" ${O}/><path d="M0 356h420M0 398h420" stroke="#000" opacity=".2" stroke-width="3"/>
+  <clipPath id="win"><rect x="22" y="62" width="112" height="124" rx="56"/></clipPath>
+  <g clip-path="url(#win)"><rect x="22" y="62" width="112" height="124" fill="#10163f"/><circle cx="100" cy="94" r="17" fill="#fff4b8"/><circle cx="108" cy="89" r="15" fill="#10163f"/><path d="M20 172q35-28 62-6t56-10v40H20z" fill="#e6efff"/>${snow}</g>
+  <rect x="22" y="62" width="112" height="124" rx="56" fill="none" stroke="#8a4a24" stroke-width="10"/><path d="M78 62v124M22 128h112" stroke="#8a4a24" stroke-width="6"/>${R(12,184,132,13,6,'brown')}
+  <path d="M0 222q105 34 210 10t210 0" fill="none" stroke="#1f5a3a" stroke-width="4"/>${lights}
+  ${R(14,224,30,160,12,'brown')}${R(30,296,370,78,18,'brown')}
+  ${E(132,290,92,34,'white',-6)}
+  <g id="kid" transform="translate(48 196)"></g>
+  <g id="quilt"></g>
+  <ellipse cx="366" cy="392" rx="56" ry="9" fill="#000" opacity=".25"/>
+  <g id="santa" transform="translate(308 238)">${santaArt()}</g>`;
+}
+function quiltArt(k){
+  return P('M40 322q40-30 110-22t130-2q80-4 112 24l6 56q-4 14-20 14H56q-16 0-18-14z',k.quilt)
+  +P('M40 322q40-30 110-22t130-2q80-4 112 24l1 12q-50-22-112-18t-132-2q-70-6-108 24z','white')
+  +[[86,366],[150,356],[214,372],[268,354]].map(([x,y])=>`<path d="M${x-9} ${y}h18M${x} ${y-9}v18M${x-6} ${y-6}l12 12M${x+6} ${y-6}l-12 12" stroke="#fff" opacity=".5" stroke-width="3" stroke-linecap="round"/>`).join('')
+  +E(128,318,13,10,'tan',-20)+E(58,320,13,10,'tan',20);
+}
+function santaArt(){
+  return R(20,128,30,22,9,'dark')+R(62,128,30,22,9,'dark')
+  +P('M20 80Q4 138 24 140h66q20-2 2-60z','red')+E(56,139,40,8,'white')+R(19,110,74,13,4,'dark')+R(47,108,19,17,3,'gold')
+  +E(16,100,11,23,'red',28)+C(8,120,10,'green')+E(96,100,11,23,'red',-28)+C(104,120,10,'green')
+  +C(56,58,31,'tan')
+  +P('M25 62Q18 92 36 96q4 14 20 10q16 4 20-10q18-4 11-34q-10 16-31 12Q35 78 25 62z','white')
+  +E(45,73,13,7,'white',12)+E(67,73,13,7,'white',-12)+C(56,66,7,'pink')
+  +eye(45,56)+eye(67,56)+`<path d="M38 47q7-5 13 0M61 47q7-5 13 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`+blush(36,66)+blush(76,66)
+  +P('M24 40Q34 0 66 6q34 8 40 48L84 40z','red')+R(20,34,72,15,7,'white')+C(106,56,11,'white');
+}
+function cloud(){
+  return S(`<g filter="drop-shadow(0 6px 4px rgba(0,0,0,.3))"><path d="M52 160C20 162 4 138 18 116C-2 96 8 58 40 56C40 22 90 6 120 28C142 2 204 4 220 32C254 16 298 36 290 68C318 82 312 132 280 136C280 168 232 178 206 160C184 184 130 182 112 162C94 176 62 176 52 160z" fill="#fff" stroke="#8a62c0" stroke-width="5"/></g><circle cx="40" cy="178" r="9" fill="#fff" stroke="#8a62c0" stroke-width="4"/>`,'0 0 310 190');
+}
+function titleArt(){
+  let stars='';for(let i=0;i<60;i++)stars+=`<circle cx="${(i*97)%420}" cy="${(i*53)%520}" r="${1+i%3*.6}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="${2+i%4*.5}s" repeatCount="indefinite"/></circle>`;
+  const house=(x,y,w,c)=>R(x,y,w,90,4,c)+P(`M${x-10} ${y+4}L${x+w/2} ${y-44}L${x+w+10} ${y+4}z`,'white')+`<rect x="${x+w/2-14}" y="${y+22}" width="28" height="28" rx="5" fill="#ffe25a" ${O}/><path d="M${x+w/2} ${y+22}v28M${x+w/2-14} ${y+36}h28" ${O}/>`;
+  const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">`+R(-7,60,14,22,2,'brown')+P('M0-30L30 14H14l30 34H-44l30-34h-16z','green')+P('M-44 48H44L24 66h-48z','green')+C(0,-32,8,'gold')+C(-12,30,5,'red')+C(16,42,5,'yellow')+'</g>';
+  return S(`<rect width="420" height="760" fill="#141c4a"/><rect width="420" height="760" fill="url(#g-sky)"/>${stars}
+  <circle cx="338" cy="290" r="52" fill="#fff4b8"/><circle cx="338" cy="290" r="76" fill="#fff4b8" opacity=".12"/>
+  <path d="M-10 590q110-70 220-20t220-30v230H-10z" fill="#b9c8f0"/>
+  ${house(34,500,84,'red')}${house(300,484,88,'green')}${tree(178,506,1.1)}${tree(264,546,.7)}
+  <path d="M-10 640q130-60 240-10t200-10v150H-10z" fill="#eef4ff"/>
+  <g transform="translate(130 300) scale(1.45)">${santaArt()}</g>
+  <g transform="translate(34 560) scale(.95)">${inner(gift('p2','gold'))}</g><g transform="translate(290 570) scale(.9)">${inner(gift('p1','white'))}</g>`,'0 0 420 760','width="420" height="760" preserveAspectRatio="none"');
+}
+const inner=s=>s.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+document.getElementById('defs').innerHTML='<defs>'+Object.entries(COL).map(([k,[a,b]])=>grad('g-'+k,a,b)).join('')
+ +'<linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1038"/><stop offset=".7" stop-color="#5a3c90" stop-opacity=".8"/></linearGradient></defs>';
+</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), rnd=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get:()=>{try{return +localStorage.getItem('santaBest')||0}catch{return 0}},set:v=>{try{localStorage.setItem('santaBest',v)}catch{}}};
+
+// 每晚：小朋友人數、玩具數、紙數、緞帶數、秒數、夢境幾秒後消失(0=不消失)
+function level(n){
+  return {kids:Math.min(4+n,9),toys:Math.min(4+n*2,12),papers:Math.min(2+n,6),ribbons:n<2?3:4,
+    time:Math.max(22-n*1.8,11),hide:n<3?0:Math.max(5.5-(n-3)*.6,2.5)};
+}
+
+let st={}, L, set, order, pick, tab, left, seen, busy=true, paused=false, muted=false, last=0;
+
+/* 音效 */
+let ac;
+function tone(f,d=.12,t=0,type='triangle',v=.14){
+  if(muted||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime+t;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+d);
+  o.connect(g).connect(ac.destination);o.start(at);o.stop(at+d);
+}
+const sfx={tap:()=>tone(660,.08),good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,i*.09)),
+  bad:()=>{tone(220,.25,0,'sawtooth',.07);tone(165,.35,.15,'sawtooth',.07)},
+  jingle:()=>[659,659,659,0,659,659,659,0,659,784,523,587,659].forEach((f,i)=>f&&tone(f,.18,i*.15))};
+
+function start(){
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  st={night:1,score:0,hearts:3,combo:0};sfx.jingle();intro();
+}
+function intro(){
+  L=level(st.night);
+  set={toys:Object.keys(TOYS).slice(0,L.toys),papers:Object.keys(PAPERS).slice(0,L.papers),ribbons:Object.keys(RIBBONS).slice(0,L.ribbons)};
+  st.done=0;st.right=0;busy=true;hud();$('#dream').classList.add('off');
+  const tip=st.night===1?'看看小朋友夢到什麼，<br>挑出一樣的<b>玩具、包裝紙、緞帶</b><br>在他醒來前送出！':st.night===3?'注意！夢境會<b>消失</b>了。<br>忘記的話點泡泡偷看，<br>但小朋友會醒得比較快。':'夢境越來越豐富，<br>小朋友也越睡越淺囉！';
+  show(`<h2>第 ${st.night} 夜</h2><p>${tip}<br>今晚要拜訪 ${L.kids} 位小朋友</p><button class="btn" id="go">出發！</button>`,()=>nextKid());
+}
+function show(html,go){
+  const o=$('#over');o.hidden=false;o.className='';o.innerHTML=`<div class="card">${html}</div>`;
+  $('#go').onclick=()=>{sfx.tap();o.hidden=true;go()};
+}
+function title(){
+  busy=true;const o=$('#over');o.hidden=false;o.className='title';
+  o.innerHTML=`<div id="title">${titleArt()}<h1>聖誕夢境<small>快遞</small></h1><button class="btn" id="go">開始送禮</button><div class="best">最高分 ${store.get()}</div></div>`;
+  $('#go').onclick=()=>{o.hidden=true;start()};
+}
+function hud(){
+  $('#night').textContent=`第${st.night}夜 ${st.done}/${L.kids}`;
+  $('#hearts').innerHTML=[0,1,2].map(i=>HEART(i<st.hearts)).join('');
+  $('#score').textContent=`★ ${st.score}`;
+}
+function mood(m){$('#kid').innerHTML=kidArt(st.kid,m)}
+
+function nextKid(){
+  st.kid=rnd(KIDS.filter(k=>k!==st.kid));
+  $('#quilt').innerHTML=quiltArt(st.kid);mood('sleep');
+  order=[rnd(set.toys),rnd(set.papers),rnd(set.ribbons)];
+  pick=[null,null,null];left=L.time;seen=L.hide;tab=0;busy=false;
+  dream(true);$('#dream').classList.remove('off');render();tone(880,.2);tone(1320,.3,.1);
+}
+function dream(visible){
+  $('#dream').innerHTML=cloud()+`<div id="dreamIn">${visible?toyIcon(order[0])+'<b>＋</b>'+gift(order[1],order[2]):'<div class="hid">呼嚕……呼嚕……<br>點一下偷看</div>'}</div>`;
+  $('#dream').dataset.v=visible?1:'';
+}
+$('#dream').onclick=()=>{if(busy||paused||$('#dream').dataset.v)return;sfx.tap();left-=2;seen=1.6;dream(true)};
+
+function render(){
+  document.querySelectorAll('.tab').forEach((b,i)=>{b.classList.toggle('on',i===tab);b.classList.toggle('done',pick[i]!==null)});
+  const keys=[set.toys,set.papers,set.ribbons][tab],art=[toyIcon,swatch,ribbonIcon][tab];
+  const g=$('#grid');g.className=tab&&keys.length<=6?'big':'';g.innerHTML='';
+  for(const k of keys){
+    const b=document.createElement('button');b.className='item'+(pick[tab]===k?' sel':'');b.innerHTML=art(k);
+    b.setAttribute('aria-label',tab===0?TOYS[k][0]:tab===1?PAPERS[k][0]:RIBBONS[k]);b.dataset.k=k;
+    b.onclick=()=>{if(busy||paused)return;sfx.tap();pick[tab]=k;const n=pick.indexOf(null);if(n>=0)tab=n;render()};
+    g.appendChild(b);
+  }
+  const box=inner(gift(pick[1],pick[2]));
+  $('#preview').innerHTML=S(pick[0]?`<g>${box}</g><g transform="translate(46 46) scale(.56)">${TOYS[pick[0]][1]}</g>`:box);
+  $('#send').disabled=busy||pick.includes(null);
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(busy||paused)return;tab=+b.dataset.t;sfx.tap();render()});
+
+function fx(html,x,y,cls=''){const d=document.createElement('div');d.className='fx '+cls;d.style.left=x+'px';d.style.top=y+'px';d.innerHTML=html;$('#stage').appendChild(d);return d}
+function popText(t,x,y){const d=fx(t,x,y,'pop');setTimeout(()=>d.remove(),1200)}
+function fly(){
+  const d=fx(gift(pick[1],pick[2]),14,676);d.style.width=d.style.height='100px';
+  d.animate([{transform:'translate(0,0) scale(.6)'},{transform:'translate(120px,-500px) scale(1.25) rotate(-12deg)',offset:.6},{transform:'translate(200px,-350px) scale(1) rotate(0)'}],{duration:700,easing:'ease-in-out',fill:'forwards'});
+  return d;
+}
+function sparkle(x,y){
+  for(let i=0;i<14;i++){const d=fx(STAR(true),x,y);d.style.width=d.style.height=(14+i%3*7)+'px';const a=i/14*6.28,r=70+i%4*18;
+    d.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) rotate(200deg)`,opacity:0}],{duration:800,easing:'ease-out',fill:'forwards'});setTimeout(()=>d.remove(),820)}
+}
+function finish(timeout){
+  busy=true;const ok=!timeout&&pick.every((v,i)=>v===order[i]);
+  $('#send').disabled=true;dream(true);
+  const box=timeout?null:fly();
+  setTimeout(()=>{
+    if(ok){
+      st.combo++;st.right++;const pts=100+Math.ceil(left*8)+(st.combo-1)*20;st.score+=pts;
+      mood('happy');sfx.good();sparkle(266,330);popText('+'+pts+(st.combo>1?`　${st.combo} 連擊！`:''),220,270);$('#dream').classList.add('off');
+    }else{
+      st.combo=0;st.hearts--;mood('sad');sfx.bad();
+      const wrong=['玩具','包裝紙','緞帶'].filter((_,i)=>pick[i]!==order[i]);
+      popText(timeout?'小朋友醒來了！':wrong.join('、')+'不對！',210,270);
+      $('#scene').animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:220,iterations:2});
+    }
+    st.done++;hud();
+    setTimeout(()=>{box&&box.remove();$('#dream').classList.add('off');
+      setTimeout(()=>st.hearts<=0?lose():st.done>=L.kids?win():nextKid(),350)},1100);
+  },timeout?0:700);
+}
+$('#send').onclick=()=>{if(!busy&&!paused&&!pick.includes(null))finish(false)};
+
+function best(){if(st.score>store.get())store.set(st.score)}
+function win(){
+  best();const n=st.right===L.kids?3:st.right>=L.kids-1?2:1;
+  if(n===3&&st.hearts<3)st.hearts++;
+  sfx.jingle();
+  show(`<h2>第 ${st.night} 夜完成！</h2><div class="stars">${[0,1,2].map(i=>STAR(i<n)).join('')}</div><p>送對 ${st.right} / ${L.kids}<br>總分 ${st.score}${n===3?'<br>全部送對，回復一顆心！':''}</p><button class="btn" id="go">下一夜</button>`,()=>{st.night++;intro()});
+}
+function lose(){
+  best();show(`<h2>天亮了！</h2><p>你撐到第 ${st.night} 夜<br>得分 ${st.score}<br>最高分 ${store.get()}</p><button class="btn" id="go">回到首頁</button>`,title);
+}
+
+$('#mute').onclick=()=>{muted=!muted;$('#mute').style.opacity=muted?.45:1};
+function pause(){if(busy||paused)return;paused=true;show('<h2>暫停中</h2><p>小朋友睡得正香。</p><button class="btn" id="go">繼續</button>',()=>paused=false)}
+$('#pause').onclick=pause;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+function tick(t){
+  const dt=Math.min((t-last)/1000,.1);last=t;
+  if(!busy&&!paused){
+    left-=dt;
+    if(L.hide&&$('#dream').dataset.v){seen-=dt;if(seen<=0)dream(false)}
+    if(left<=0){left=0;finish(true)}
+  }
+  const r=Math.max(0,(left||0)/(L?L.time:1));
+  const i=$('#wake i');i.style.width=(L?r*100:100)+'%';
+  i.style.background=r>.5?'linear-gradient(#b8f27a,#4fb83a)':r>.25?'linear-gradient(#ffe27a,#eda21a)':'linear-gradient(#ff9a7a,#d9322b)';
+  $('#wake span').textContent=r>.25?'睡眠中 Zzz':'快醒來了！';
+  requestAnimationFrame(tick);
+}
+function fit(){$('#stage').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/420,innerHeight/760)})`}
+addEventListener('resize',fit);fit();
+$('#scene').innerHTML=S(bedroom(),'0 0 420 440');
+L=level(1);st={night:1,score:0,hearts:3,done:0,kid:KIDS[0]};
+$('#quilt').innerHTML=quiltArt(st.kid);mood('sleep');hud();
+set={toys:Object.keys(TOYS).slice(0,6),papers:Object.keys(PAPERS).slice(0,3),ribbons:Object.keys(RIBBONS).slice(0,3)};
+pick=[null,null,null];tab=0;render();title();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
